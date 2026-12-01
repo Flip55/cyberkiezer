@@ -377,3 +377,9 @@ footer.site a:hover { color: #fff; }
   .brand-name { font-size: .88rem; }
   .brand-icon { width: 32px; height: 32px; }
 }
+
+section.lead.gate { margin-top: 0; border-color: var(--line); background: #fff; padding: 0; border: 0; }
+section.lead.gate h2 { font-size: 1.6rem; font-weight: 800; }
+.field[hidden] { display: none; }
+.consent.is-on { border-color: #6EE7B7; background: var(--green-s); }
+.gate-privacy { font-size: .75rem; color: var(--muted); }

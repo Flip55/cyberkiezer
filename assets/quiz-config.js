@@ -11,9 +11,9 @@ window.QUIZ_CONFIG = {
 
   start: {
     title: "Hoe veilig is jouw bedrijf?",
-    subtitle: "Beantwoord 14 korte vragen. Je krijgt meteen een score op 10, je 3 belangrijkste verbeterpunten en de specialisten die bij je profiel passen.",
+    subtitle: "Beantwoord 14 korte vragen. Je krijgt een score op 10, je 3 belangrijkste verbeterpunten en de specialisten die bij je profiel passen.",
     button: "Start de gratis check",
-    note: "3 minuten, geen IT-kennis nodig, geen registratie",
+    note: "3 minuten, geen IT-kennis nodig",
     resume: "Ga verder waar je gebleven was"
   },
 
@@ -57,6 +57,19 @@ window.QUIZ_CONFIG = {
   },
 
   /*
+   * Scherm voor de score: naam, e-mailadres en bedrijf zijn nodig om het resultaat te zien.
+   * Haal dit blok weg om de score weer zonder gegevens te tonen.
+   */
+  gate: {
+    title: "Je score is klaar",
+    intro: "We vonden ook {n} specialisten die bij je profiel passen, de beste met een match van {pct}%. Vul je gegevens in om je score, je 3 prioriteiten en je matches te zien.",
+    points: ["Gratis", "Je resultaat verschijnt meteen", "Geen doorgifte zonder je toestemming"],
+    consentNote: "Optioneel. Zonder vinkje zie je je score en geven we je gegevens aan niemand door.",
+    submit: "Toon mijn score",
+    privacy: "We gebruiken je gegevens om je resultaat te bewaren. Specialisten krijgen ze alleen als je het vakje aanvinkt."
+  },
+
+  /*
    * Leadformulier op de resultaatpagina.
    * endpoint: URL die de aanvraag ontvangt als JSON (POST). Zolang dit leeg is,
    *           wordt het formulier niet getoond en linkt de knop naar cta.url.
@@ -73,7 +86,7 @@ window.QUIZ_CONFIG = {
     points: ["Gratis en vrijblijvend", "Maximaal drie specialisten", "Zij krijgen je resultaat, zodat je niets opnieuw moet uitleggen"],
     fields: {
       name: "Naam",
-      email: "E-mailadres",
+      email: "Zakelijk e-mailadres",
       phone: "Telefoonnummer",
       company: "Bedrijf"
     },
@@ -81,6 +94,7 @@ window.QUIZ_CONFIG = {
     consentNote: "cybersecuritychecker.be geeft mijn gegevens en mijn resultaat alleen daarvoor door. Vink je dit niet aan, dan versturen we niets.",
     submit: "Verstuur mijn aanvraag",
     sending: "Bezig met versturen...",
+    doneTitle: "Je aanvraag is verstuurd",
     success: "Bedankt. We delen je aanvraag meteen met de specialisten die bij je passen. Je hoort van maximaal drie partijen.",
     error: "Versturen is niet gelukt. Controleer je verbinding en probeer het opnieuw."
   },

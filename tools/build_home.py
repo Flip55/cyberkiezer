@@ -28,7 +28,7 @@ BODY = f"""
       <ul class="trust">
         <li class="ok">{CHECK}Onafhankelijk</li>
         <li>Vrijblijvend</li>
-        <li>Je deelt je gegevens alleen als je zelf hulp vraagt</li>
+        <li>Geen doorgifte van je gegevens zonder je toestemming</li>
       </ul>
     </div>
     <div class="sample" aria-label="Voorbeeld van een resultaat">
@@ -55,7 +55,7 @@ BODY = f"""
 <section class="strip" id="werking">
   <div class="container steps">
     <div class="step"><span>01</span><div><h2>Score</h2><p>Beantwoord 14 korte vragen over je bedrijf en je beveiliging. Zonder vakjargon.</p></div></div>
-    <div class="step"><span>02</span><div><h2>Inzicht</h2><p>Je ziet meteen je score, je score per domein en je drie belangrijkste verbeterpunten.</p></div></div>
+    <div class="step"><span>02</span><div><h2>Inzicht</h2><p>Je krijgt je score, je score per domein en je drie belangrijkste verbeterpunten.</p></div></div>
     <div class="step opt"><span>03</span><div><h2>Match <em>Optioneel</em></h2><p>Vraag een kennismaking aan met maximaal drie specialisten die bij je profiel passen.</p></div></div>
   </div>
 </section>
@@ -98,13 +98,13 @@ BODY = f"""
       <div class="panel">
         <h3>Wat deze check wel en niet is</h3>
         <p><strong>cybersecuritychecker.be</strong> is een onafhankelijke, indicatieve check voor Belgische kmo's. Het is geen verkapt verkoopgesprek van één bureau en geen technische scan van je systemen.</p>
-        <div class="why-free"><strong>Waarom is de check gratis?</strong>Specialisten betalen ons een vergoeding wanneer jij uitdrukkelijk vraagt om met hen in contact te komen. Je score en je verbeterpunten krijg je altijd, ook als je niets aanvraagt.</div>
-        <p class="chips"><span>Niets te installeren</span><span>Resultaat zonder registratie</span><span class="g">Onafhankelijk</span></p>
+        <div class="why-free"><strong>Waarom is de check gratis?</strong>Specialisten betalen ons een vergoeding wanneer jij uitdrukkelijk vraagt om met hen in contact te komen. Je score en je verbeterpunten krijg je altijd, ook als je geen kennismaking aanvraagt.</div>
+        <p class="chips"><span>Niets te installeren</span><span>Klaar in 3 minuten</span><span class="g">Onafhankelijk</span></p>
       </div>
       <div class="panel pillars">
         <div class="pillar"><i>{CHECK}</i><div><h3>Maximaal drie specialisten</h3><p>Je gegevens worden niet verkocht en niet naar een lijst van tien bureaus gestuurd. Vraag je een kennismaking aan, dan gaat je aanvraag naar hoogstens drie specialisten.</p></div></div>
         <div class="pillar"><i>{CHECK}</i><div><h3>Matching op feiten</h3><p>We matchen op wat specialisten zelf publiek maken: hun diensten, doelgroep, sectoren en erkenning door VLAIO. Bij elke match zie je waarom die bij je past.</p></div></div>
-        <div class="pillar"><i>{CHECK}</i><div><h3>Jij beslist</h3><p>Je ziet eerst je score en je verbeterpunten. Pas daarna kies je of je een kennismaking wil.</p></div></div>
+        <div class="pillar"><i>{CHECK}</i><div><h3>Jij beslist</h3><p>Je score krijg je altijd. Of specialisten contact met je opnemen, kies je zelf met een vakje dat standaard uit staat.</p></div></div>
       </div>
     </div>
   </div>

@@ -22,7 +22,9 @@ function doPost(e) {
   try {
     lock.waitLock(20000);
     const data = JSON.parse(e.postData.contents);
-    if (!data.naam || !data.email || !data.telefoon || !data.bedrijf || data.toestemming !== "ja") {
+    // Zonder toestemming (score alleen) is er geen telefoonnummer; met toestemming is het verplicht.
+    const optIn = data.toestemming === "ja";
+    if (!data.naam || !data.email || !data.bedrijf || (optIn && !data.telefoon)) {
       return reply({ ok: false, error: "Onvolledige aanvraag" });
     }
     const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);

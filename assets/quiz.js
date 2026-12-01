@@ -107,7 +107,8 @@
     try { localStorage.setItem(cfg.storageKey, JSON.stringify(state)); } catch (e) { /* idem */ }
   }
   function reset() {
-    state = { i: -1, answers: {} };
+    /* Contactgegevens blijven: wie opnieuw begint, hoeft ze geen tweede keer in te vullen. */
+    state = { i: -1, answers: {}, contact: state.contact };
     try { localStorage.removeItem(cfg.storageKey); } catch (e) { /* idem */ }
   }
 
@@ -268,14 +269,14 @@
     return hit ? hit.label : "";
   }
 
-  function leadPayload(r, values) {
+  function leadPayload(r, values, optIn) {
     var data = {};
     Object.keys(cfg.lead.extraFields || {}).forEach(function (k) { data[k] = cfg.lead.extraFields[k]; });
     data.naam = values.name;
     data.email = values.email;
     data.telefoon = values.phone;
     data.bedrijf = values.company;
-    data.toestemming = "ja";
+    data.toestemming = optIn ? "ja" : "nee";
     data.score = comma(r.total);
     data.niveau = r.level.label;
     data.prioriteiten = r.priorities.map(function (q) { return q.id; }).join(", ");
@@ -287,32 +288,40 @@
     return data;
   }
 
-  function renderLead(r) {
-    var L = cfg.lead;
-    var box = el("section", "lead");
+  /*
+   * Formulier met contactgegevens. Twee vormen:
+   *  - gate: voor de score. Naam, e-mail en bedrijf zijn verplicht; het vinkje voor een
+   *    kennismaking is vrij en staat uit. Met vinkje komt het telefoonnummer erbij.
+   *  - anders: op de resultaatpagina, voor wie het vinkje nog niet zette.
+   */
+  function renderLead(r, gate) {
+    var L = cfg.lead, G = cfg.gate;
+    var known = state.contact || {};
+    var box = el("section", gate ? "lead gate" : "lead");
     box.id = "lead";
-    box.appendChild(el("h3", null, L.title));
     var found = matchesNow();
-    box.appendChild(el("p", null, found.length
-      ? L.introMatches.replace("{n}", found.length).replace("{pct}", found[0].pct)
-      : L.intro));
-    if (L.points) {
+    function fill(t) { return t.replace("{n}", found.length).replace("{pct}", found.length ? found[0].pct : ""); }
+    box.appendChild(el(gate ? "h2" : "h3", null, gate ? G.title : L.title));
+    box.appendChild(el("p", null, fill(gate ? G.intro : (found.length ? L.introMatches : L.intro))));
+    var points = gate ? G.points : L.points;
+    if (points) {
       var pts = el("ul", "lead-points");
-      L.points.forEach(function (t) { pts.appendChild(el("li", null, t)); });
+      points.forEach(function (t) { pts.appendChild(el("li", null, t)); });
       box.appendChild(pts);
     }
 
     var form = el("form", "lead-form");
-    var inputs = {};
-    [["name", "text", "name"], ["email", "email", "email"], ["phone", "tel", "tel"], ["company", "text", "organization"]]
+    var inputs = {}, wraps = {};
+    [["name", "text", "name"], ["email", "email", "email"], ["company", "text", "organization"], ["phone", "tel", "tel"]]
       .forEach(function (f) {
         var wrap = el("label", "field");
         wrap.appendChild(el("span", null, L.fields[f[0]]));
         var input = el("input");
         input.type = f[1]; input.name = f[0]; input.required = true;
+        input.value = known[f[0]] || "";
         input.setAttribute("autocomplete", f[2]);
         wrap.appendChild(input);
-        inputs[f[0]] = input;
+        inputs[f[0]] = input; wraps[f[0]] = wrap;
         form.appendChild(wrap);
       });
 
@@ -325,21 +334,31 @@
 
     var consent = el("label", "consent");
     var check = el("input");
-    check.type = "checkbox"; check.required = true;
+    check.type = "checkbox"; check.required = !gate;
     consent.appendChild(check);
     var ctext = el("span");
     ctext.appendChild(el("strong", null, L.consent));
-    if (L.consentNote) { ctext.appendChild(el("small", null, L.consentNote)); }
+    ctext.appendChild(el("small", null, gate ? G.consentNote : L.consentNote));
     consent.appendChild(ctext);
-    form.appendChild(consent);
 
-    var submit = el("button", "btn primary big", L.submit);
+    function syncPhone() {
+      var on = !gate || check.checked;
+      wraps.phone.hidden = !on;
+      inputs.phone.required = on;
+      consent.classList.toggle("is-on", check.checked);
+    }
+    if (gate) { form.insertBefore(consent, wraps.phone); } else { form.appendChild(consent); }
+    check.onchange = syncPhone;
+    syncPhone();
+
+    var submit = el("button", "btn primary big", gate ? G.submit : L.submit);
     submit.type = "submit";
     form.appendChild(submit);
 
     var status = el("p", "lead-status");
     status.setAttribute("role", "status");
     form.appendChild(status);
+    if (gate && G.privacy) { form.appendChild(el("p", "gate-privacy", G.privacy)); }
 
     form.onsubmit = function (e) {
       e.preventDefault();
@@ -349,20 +368,29 @@
       status.textContent = L.sending;
       var values = {};
       Object.keys(inputs).forEach(function (k) { values[k] = inputs[k].value.trim(); });
+      var optIn = check.checked;
+      if (!optIn) { values.phone = ""; }
+      function remember(sent) {
+        state.contact = { name: values.name, email: values.email, company: values.company, phone: values.phone, optIn: optIn, sent: sent };
+        save();
+      }
       fetch(L.endpoint, {
         method: "POST",
         headers: { "Content-Type": L.contentType || "application/json", "Accept": "application/json" },
-        body: JSON.stringify(leadPayload(r, values))
+        body: JSON.stringify(leadPayload(r, values, optIn))
       }).then(function (res) {
         if (!res.ok) { throw new Error("HTTP " + res.status); }
         return res.json().catch(function () { return {}; });
       }).then(function (body) {
         /* De ontvanger kan een fout melden met status 200 (Google Apps Script doet dat). */
         if (body && body.ok === false) { throw new Error(body.error || "geweigerd"); }
-        box.innerHTML = "";
-        box.appendChild(el("h3", null, L.title));
-        box.appendChild(el("p", "lead-done", L.success));
+        remember(true);
+        render();
+        root.focus({ preventScroll: true });
+        root.scrollIntoView({ block: "start" });
       }).catch(function () {
+        /* Zonder vinkje houden we niemand tegen: de score komt er altijd. */
+        if (gate && !optIn) { remember(false); render(); root.scrollIntoView({ block: "start" }); return; }
         submit.disabled = false;
         status.className = "lead-status is-error";
         status.textContent = L.error;
@@ -370,6 +398,14 @@
     };
 
     box.appendChild(form);
+    return box;
+  }
+
+  function renderLeadDone() {
+    var box = el("section", "lead");
+    box.id = "lead";
+    box.appendChild(el("h3", null, cfg.lead.doneTitle));
+    box.appendChild(el("p", "lead-done", cfg.lead.success));
     return box;
   }
 
@@ -428,7 +464,7 @@
     box.appendChild(head);
 
     var leadOn = cfg.lead && cfg.lead.endpoint;
-    var leadBox = leadOn ? renderLead(r) : null;
+    var leadBox = !leadOn ? null : ((state.contact && state.contact.optIn) ? renderLeadDone() : renderLead(r, false));
     if (leadBox) { box.appendChild(leadBox); }
 
     var dom = el("section", "result-block");
@@ -502,7 +538,11 @@
     root.innerHTML = "";
     root.className = "quiz";
     if (state.i < 0) { root.appendChild(renderStart()); }
-    else if (state.i >= steps.length) { root.classList.add("is-result"); root.appendChild(renderResult()); }
+    else if (state.i >= steps.length) {
+      var gated = cfg.gate && cfg.lead && cfg.lead.endpoint && !state.contact;
+      root.classList.add("is-result");
+      root.appendChild(gated ? renderLead(compute(state.answers, cfg), true) : renderResult());
+    }
     else { root.appendChild(renderQuestion()); }
   }
 
