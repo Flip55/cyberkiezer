@@ -20,7 +20,7 @@ BODY = f"""
     <div class="hero-copy">
       <p class="pill"><i></i>Onafhankelijke check voor Belgische kmo's, gebaseerd op het CyberFundamentals-kader van het CCB</p>
       <h1>Hoe cyberveilig is je kmo?<span>Check het in 3 minuten en ontdek welke Belgische specialist bij je past.</span></h1>
-      <p class="hero-sub">Je krijgt een score op 10 en je drie belangrijkste verbeterpunten. Als je dat wil, brengen we je in contact met maximaal drie specialisten die passen bij je grootte, sector en noden.</p>
+      <p class="hero-sub">Je krijgt een score op 10 en je drie belangrijkste verbeterpunten, en we matchen je met maximaal drie specialisten die passen bij je grootte, sector en noden.</p>
       <div class="hero-actions">
         <a class="btn primary big" href="#quiz">Start de gratis check</a>
         <a class="btn outline big" href="#belofte">Onze belofte: geen spam</a>
@@ -28,7 +28,7 @@ BODY = f"""
       <ul class="trust">
         <li class="ok">{CHECK}Onafhankelijk</li>
         <li>Vrijblijvend</li>
-        <li>Geen doorgifte van je gegevens zonder je toestemming</li>
+        <li>Maximaal drie specialisten, geen spam</li>
       </ul>
     </div>
     <div class="sample" aria-label="Voorbeeld van een resultaat">
@@ -44,7 +44,7 @@ BODY = f"""
         <div><p class="sample-strong">Cyberscore: 4,8 op 10</p><p>Twee grote gaten: back-ups die nooit getest zijn en geen zicht op NIS2.</p></div>
       </div>
       <div class="sample-matches">
-        <p class="sample-found">{CHECK}Passende specialisten gevonden<span>Optioneel</span></p>
+        <p class="sample-found">{CHECK}Passende specialisten gevonden</p>
         <div class="sample-match"><div><p>Securityadviseur</p><p>CyberFundamentals en NIS2, door VLAIO erkend</p></div><span class="g">92% match</span></div>
         <div class="sample-match"><div><p>IT-partner met securityaanbod</p><p>Back-up, herstel en opleiding van medewerkers</p></div><span class="b">85% match</span></div>
       </div>
@@ -56,7 +56,7 @@ BODY = f"""
   <div class="container steps">
     <div class="step"><span>01</span><div><h2>Score</h2><p>Beantwoord 14 korte vragen over je bedrijf en je beveiliging. Zonder vakjargon.</p></div></div>
     <div class="step"><span>02</span><div><h2>Inzicht</h2><p>Je krijgt je score, je score per domein en je drie belangrijkste verbeterpunten.</p></div></div>
-    <div class="step opt"><span>03</span><div><h2>Match <em>Optioneel</em></h2><p>Vraag een kennismaking aan met maximaal drie specialisten die bij je profiel passen.</p></div></div>
+    <div class="step opt"><span>03</span><div><h2>Match</h2><p>We brengen je in contact met maximaal drie specialisten die bij je profiel passen.</p></div></div>
   </div>
 </section>
 
@@ -98,13 +98,13 @@ BODY = f"""
       <div class="panel">
         <h3>Wat deze check wel en niet is</h3>
         <p><strong>cybersecuritychecker.be</strong> is een onafhankelijke, indicatieve check voor Belgische kmo's. Het is geen verkapt verkoopgesprek van één bureau en geen technische scan van je systemen.</p>
-        <div class="why-free"><strong>Waarom is de check gratis?</strong>Specialisten betalen ons een vergoeding wanneer jij uitdrukkelijk vraagt om met hen in contact te komen. Je score en je verbeterpunten krijg je altijd, ook als je geen kennismaking aanvraagt.</div>
+        <div class="why-free"><strong>Waarom is de check gratis?</strong>Specialisten betalen ons een vergoeding voor elke kennismaking. Jij betaalt niets en bent tot niets verplicht.</div>
         <p class="chips"><span>Niets te installeren</span><span>Klaar in 3 minuten</span><span class="g">Onafhankelijk</span></p>
       </div>
       <div class="panel pillars">
-        <div class="pillar"><i>{CHECK}</i><div><h3>Maximaal drie specialisten</h3><p>Je gegevens worden niet verkocht en niet naar een lijst van tien bureaus gestuurd. Vraag je een kennismaking aan, dan gaat je aanvraag naar hoogstens drie specialisten.</p></div></div>
+        <div class="pillar"><i>{CHECK}</i><div><h3>Maximaal drie specialisten</h3><p>Je gegevens gaan niet naar een lijst van tien bureaus. Je aanvraag gaat naar hoogstens drie specialisten die bij je profiel passen.</p></div></div>
         <div class="pillar"><i>{CHECK}</i><div><h3>Matching op feiten</h3><p>We matchen op wat specialisten zelf publiek maken: hun diensten, doelgroep, sectoren en erkenning door VLAIO. Bij elke match zie je waarom die bij je past.</p></div></div>
-        <div class="pillar"><i>{CHECK}</i><div><h3>Jij beslist</h3><p>Je score krijg je altijd. Of specialisten contact met je opnemen, kies je zelf met een vakje dat standaard uit staat.</p></div></div>
+        <div class="pillar"><i>{CHECK}</i><div><h3>Vrijblijvend</h3><p>Voor je je gegevens invult, lees je aan wie we ze bezorgen. Daarna beslis jij met wie je verder praat. Je bent tot niets verplicht.</p></div></div>
       </div>
     </div>
   </div>

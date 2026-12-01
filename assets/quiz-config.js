@@ -11,7 +11,7 @@ window.QUIZ_CONFIG = {
 
   start: {
     title: "Hoe veilig is jouw bedrijf?",
-    subtitle: "Beantwoord 14 korte vragen. Je krijgt een score op 10, je 3 belangrijkste verbeterpunten en de specialisten die bij je profiel passen.",
+    subtitle: "Beantwoord 14 korte vragen. Je krijgt een score op 10 en je 3 belangrijkste verbeterpunten, en we matchen je met de specialisten die bij je profiel passen.",
     button: "Start de gratis check",
     note: "3 minuten, geen IT-kennis nodig",
     resume: "Ga verder waar je gebleven was"
@@ -34,7 +34,7 @@ window.QUIZ_CONFIG = {
     disclaimer: "Deze check geeft een indicatie en is geen volledige audit.",
     matchEyebrow: "Afgestemd op je profiel",
     matchTitle: "Specialisten die bij je passen",
-    matchIntro: "We tonen geen namen, wel waarom elke specialist bij je past. Vraag je een kennismaking aan, dan brengen we je met hen in contact.",
+    matchIntro: "We tonen geen namen, wel waarom elke specialist bij je past. We brengen je met hen in contact.",
     matchPct: "{n}% match",
     matchSpecialist: "Specialist {n}",
     matchCovered: "Helpt bij: {items}",
@@ -60,13 +60,15 @@ window.QUIZ_CONFIG = {
    * Scherm voor de score: naam, e-mailadres en bedrijf zijn nodig om het resultaat te zien.
    * Haal dit blok weg om de score weer zonder gegevens te tonen.
    */
-  gate: {
+gate: {
+    /* optIn false: geen keuzevakje, elke aanvraag gaat naar de specialisten. Zet op true voor een vrij vakje. */
+    optIn: false,
     title: "Je score is klaar",
-    intro: "We vonden ook {n} specialisten die bij je profiel passen, de beste met een match van {pct}%. Vul je gegevens in om je score, je 3 prioriteiten en je matches te zien.",
-    points: ["Gratis", "Je resultaat verschijnt meteen", "Geen doorgifte zonder je toestemming"],
+    intro: "We vonden ook {n} specialisten die bij je profiel passen, de beste met een match van {pct}%. Vul je gegevens in om je score en je 3 prioriteiten te zien. We matchen je met de specialisten die je verder helpen.",
+    points: ["Gratis en vrijblijvend", "Je resultaat verschijnt meteen", "Maximaal drie specialisten"],
     consentNote: "Optioneel. Zonder vinkje zie je je score en geven we je gegevens aan niemand door.",
     submit: "Toon mijn score",
-    privacy: "We gebruiken je gegevens om je resultaat te bewaren. Specialisten krijgen ze alleen als je het vakje aanvinkt."
+    privacy: "Met een klik op 'Toon mijn score' bezorgen we je gegevens en je resultaat aan maximaal drie specialisten die bij je profiel passen. Zij nemen contact met je op."
   },
 
   /*
@@ -94,8 +96,8 @@ window.QUIZ_CONFIG = {
     consentNote: "cybersecuritychecker.be geeft mijn gegevens en mijn resultaat alleen daarvoor door. Vink je dit niet aan, dan versturen we niets.",
     submit: "Verstuur mijn aanvraag",
     sending: "Bezig met versturen...",
-    doneTitle: "Je aanvraag is verstuurd",
-    success: "Bedankt. We delen je aanvraag meteen met de specialisten die bij je passen. Je hoort van maximaal drie partijen.",
+    doneTitle: "Je wordt gematcht met maximaal drie specialisten",
+    success: "We delen je resultaat meteen met de specialisten die bij je passen. Zij nemen contact met je op. Je bent tot niets verplicht.",
     error: "Versturen is niet gelukt. Controleer je verbinding en probeer het opnieuw."
   },
 

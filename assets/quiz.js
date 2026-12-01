@@ -341,13 +341,17 @@
     ctext.appendChild(el("small", null, gate ? G.consentNote : L.consentNote));
     consent.appendChild(ctext);
 
+    /* Zonder keuzevakje (gate.optIn uit) gaat elke aanvraag naar de specialisten en is alles verplicht. */
+    var always = gate && G.optIn === false;
+    if (always) { check.checked = true; }
     function syncPhone() {
       var on = !gate || check.checked;
       wraps.phone.hidden = !on;
       inputs.phone.required = on;
       consent.classList.toggle("is-on", check.checked);
     }
-    if (gate) { form.insertBefore(consent, wraps.phone); } else { form.appendChild(consent); }
+    if (always) { /* geen vakje */ }
+    else if (gate) { form.insertBefore(consent, wraps.phone); } else { form.appendChild(consent); }
     check.onchange = syncPhone;
     syncPhone();
 
@@ -358,7 +362,7 @@
     var status = el("p", "lead-status");
     status.setAttribute("role", "status");
     form.appendChild(status);
-    if (gate && G.privacy) { form.appendChild(el("p", "gate-privacy", G.privacy)); }
+    if (gate && G.privacy) { form.insertBefore(el("p", always ? "gate-notice" : "gate-privacy", G.privacy), submit); }
 
     form.onsubmit = function (e) {
       e.preventDefault();
@@ -523,7 +527,7 @@
     } else {
       cta.href = cfg.cta.url;
     }
-    actions.appendChild(cta);
+    if (!(state.contact && state.contact.optIn)) { actions.appendChild(cta); }
     var again = el("button", "btn ghost", cfg.labels.restart);
     again.type = "button";
     again.onclick = function () { reset(); go(-1); };

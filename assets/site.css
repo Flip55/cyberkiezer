@@ -383,3 +383,4 @@ section.lead.gate h2 { font-size: 1.6rem; font-weight: 800; }
 .field[hidden] { display: none; }
 .consent.is-on { border-color: #6EE7B7; background: var(--green-s); }
 .gate-privacy { font-size: .75rem; color: var(--muted); }
+.gate-notice { font-size: .85rem; color: #334155; padding: .8rem 1rem; border-radius: 12px; background: var(--soft); border: 1px solid var(--line); }
