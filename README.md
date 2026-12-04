@@ -45,6 +45,28 @@ The data comes from each provider's page on vlaio.be, read in November 2026. Ent
 
 Inter is served from `assets/fonts` (SIL Open Font License, see `LICENSE.txt` there), so the pages load nothing from Google.
 
+## Tracking
+
+Every page loads Google Tag Manager (`GTM_ID` in `tools/layout.py`) and carries the Search Console verification tag (`SEARCH_CONSOLE` there). The check pushes these events to `dataLayer`; none contains a name, email address, phone number or company name.
+
+| Event | When | Parameters |
+|---|---|---|
+| `quiz_start`, `quiz_resume` | Start button, or continuing an earlier visit | `question_total` |
+| `quiz_question_view` | A question is shown | `question_id`, `question_number`, `question_total`, `question_text`, `question_type`, `resumed` |
+| `quiz_answer` | An answer is chosen | the question fields plus `answer_text`, `answer_changed` |
+| `quiz_back` | "Vorige" is clicked | the question fields |
+| `quiz_complete` | Question 14 is answered, once per run | `score`, `level`, `company_size`, `sector`, `it_setup`, `best_match_pct` |
+| `lead_form_view` | The contact form before the score is shown | the result fields plus `resumed` |
+| `lead_form_start` | First field gets focus | `form_field` |
+| `lead_form_field` | A field is filled in | `form_field` (name, email, company or phone; never the value) |
+| `lead_form_submit` | The form is submitted | the result fields |
+| `lead_submitted` | The lead is stored. This is the conversion. | the result fields plus `email_domain_type` |
+| `lead_form_error` | Sending failed | `error_type` |
+| `quiz_result_view` | The result page is shown | the result fields plus `resumed` |
+| `quiz_restart` | "Opnieuw beginnen" is clicked | the result fields |
+
+`resumed` is true when the screen comes from a stored earlier visit and not from a click in this page view.
+
 ## Open points
 
 - No privacy policy page yet. One is needed before the lead form is switched on.

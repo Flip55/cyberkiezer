@@ -106,6 +106,53 @@
   function save() {
     try { localStorage.setItem(cfg.storageKey, JSON.stringify(state)); } catch (e) { /* idem */ }
   }
+  /* ---------- Meten ---------- */
+
+  /*
+   * Zet een gebeurtenis in de dataLayer van Google Tag Manager.
+   * Er gaan nooit naam, e-mailadres, telefoonnummer of bedrijfsnaam mee.
+   */
+  function track(event, params) {
+    var data = { event: event };
+    Object.keys(params || {}).forEach(function (k) { data[k] = params[k]; });
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push(data);
+  }
+
+  function stepInfo(i) {
+    var step = steps[i];
+    return {
+      question_id: step.id,
+      question_number: i + 1,
+      question_total: steps.length,
+      question_text: step.text,
+      question_type: step.weight != null ? "score" : "profiel"
+    };
+  }
+
+  function answerLabel(step, value) {
+    if (step.weight == null || step.type === "dropdown") {
+      var hit = step.options.filter(function (o) { return o.id === value; })[0];
+      return hit ? hit.label : String(value);
+    }
+    var opts = step.options || cfg.standardOptions;
+    return opts[value] ? opts[value].label : String(value);
+  }
+
+  function resultInfo() {
+    var r = compute(state.answers, cfg);
+    var best = matchesNow()[0];
+    function label(id) { var st = steps.filter(function (x) { return x.id === id; })[0]; return st && state.answers[id] != null ? answerLabel(st, state.answers[id]) : ""; }
+    return {
+      score: Math.round(r.total * 10) / 10,
+      level: r.level.label,
+      company_size: label("P2"),
+      sector: label("P3"),
+      it_setup: label("P4"),
+      best_match_pct: best ? best.pct : null
+    };
+  }
+
   function reset() {
     /* Contactgegevens blijven: wie opnieuw begint, hoeft ze geen tweede keer in te vullen. */
     state = { i: -1, answers: {}, contact: state.contact };
@@ -143,6 +190,7 @@
     b.onclick = function () {
       var next = 0;
       while (next < steps.length && state.answers[steps[next].id] != null) { next++; }
+      track(hasProgress ? "quiz_resume" : "quiz_start", { question_total: steps.length });
       go(hasProgress ? Math.min(next, steps.length) : 0);
     };
     box.appendChild(b);
@@ -175,8 +223,13 @@
 
     var current = state.answers[step.id];
     function answer(value) {
+      var changed = state.answers[step.id] != null && state.answers[step.id] !== value;
       state.answers[step.id] = value;
       save();
+      var info = stepInfo(state.i);
+      info.answer_text = answerLabel(step, value);
+      info.answer_changed = changed;
+      track("quiz_answer", info);
       setTimeout(function () { go(state.i + 1); }, reduced ? 0 : 220);
     }
 
@@ -214,7 +267,7 @@
     var nav = el("div", "quiz-nav");
     var prev = el("button", "btn ghost", cfg.labels.previous);
     prev.type = "button";
-    prev.onclick = function () { go(state.i - 1); };
+    prev.onclick = function () { track("quiz_back", stepInfo(state.i)); go(state.i - 1); };
     nav.appendChild(prev);
     if (current != null) {
       var next = el("button", "btn", cfg.labels.next);
@@ -364,9 +417,21 @@
     form.appendChild(status);
     if (gate && G.privacy) { form.insertBefore(el("p", always ? "gate-notice" : "gate-privacy", G.privacy), submit); }
 
+    /* Welke velden ingevuld raken, zonder de inhoud: zo zie je waar mensen in het formulier stoppen. */
+    var started = false;
+    Object.keys(inputs).forEach(function (k) {
+      inputs[k].addEventListener("focus", function () {
+        if (!started) { started = true; track("lead_form_start", { form_field: k }); }
+      });
+      inputs[k].addEventListener("change", function () {
+        if (inputs[k].value.trim()) { track("lead_form_field", { form_field: k }); }
+      });
+    });
+
     form.onsubmit = function (e) {
       e.preventDefault();
       if (trap.value) { return; }
+      track("lead_form_submit", resultInfo());
       submit.disabled = true;
       status.className = "lead-status";
       status.textContent = L.sending;
@@ -389,12 +454,16 @@
         /* De ontvanger kan een fout melden met status 200 (Google Apps Script doet dat). */
         if (body && body.ok === false) { throw new Error(body.error || "geweigerd"); }
         remember(true);
+        var done = resultInfo();
+        done.email_domain_type = /@(gmail|hotmail|outlook|telenet|skynet|yahoo|live|icloud|proximus)\./i.test(values.email) ? "privé" : "zakelijk";
+        track("lead_submitted", done);
         render();
         root.focus({ preventScroll: true });
         root.scrollIntoView({ block: "start" });
       }).catch(function () {
         /* Zonder vinkje houden we niemand tegen: de score komt er altijd. */
         if (gate && !optIn) { remember(false); render(); root.scrollIntoView({ block: "start" }); return; }
+        track("lead_form_error", { error_type: "versturen mislukt" });
         submit.disabled = false;
         status.className = "lead-status is-error";
         status.textContent = L.error;
@@ -530,7 +599,7 @@
     if (!(state.contact && state.contact.optIn)) { actions.appendChild(cta); }
     var again = el("button", "btn ghost", cfg.labels.restart);
     again.type = "button";
-    again.onclick = function () { reset(); go(-1); };
+    again.onclick = function () { track("quiz_restart", resultInfo()); reset(); go(-1); };
     actions.appendChild(again);
     box.appendChild(actions);
 
@@ -538,7 +607,11 @@
     return box;
   }
 
+  var firstRender = true;
   function render() {
+    /* resumed: het scherm komt uit een eerder bezoek, niet uit een klik in deze sessie. */
+    var resumed = firstRender;
+    firstRender = false;
     root.innerHTML = "";
     root.className = "quiz";
     if (state.i < 0) { root.appendChild(renderStart()); }
@@ -546,8 +619,17 @@
       var gated = cfg.gate && cfg.lead && cfg.lead.endpoint && !state.contact;
       root.classList.add("is-result");
       root.appendChild(gated ? renderLead(compute(state.answers, cfg), true) : renderResult());
+      var info = resultInfo();
+      info.resumed = resumed;
+      if (gated && !resumed && !state.completed) { state.completed = true; save(); track("quiz_complete", info); }
+      track(gated ? "lead_form_view" : "quiz_result_view", info);
     }
-    else { root.appendChild(renderQuestion()); }
+    else {
+      root.appendChild(renderQuestion());
+      var q = stepInfo(state.i);
+      q.resumed = resumed;
+      track("quiz_question_view", q);
+    }
   }
 
   load();
